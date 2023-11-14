@@ -1,27 +1,21 @@
-const text = document.getElementById("text");
-const speakBtn = document.getElementById("speak");
-const voiceSelect = document.getElementById("voices");
+let speech = new SpeechSynthesisUtterance();
 
 let voices = [];
 
-function loadVoices() {
+let voiceSelect = document.querySelector("select");
+
+window.speechSynthesis.onvoiceschanged = () => {
   voices = window.speechSynthesis.getVoices();
-  voiceSelect.innerHTML = "";
-  voices.forEach((voice) => {
-    const option = document.createElement("option");
-    option.value = voice.name;
-    option.textContent = `${voice.name} (${voice.lang})`;
-    voiceSelect.appendChild(option);
-  });
+  speech.voice = voices[0];
+
+  voices.forEach((voice , i) => (voiceSelect.options[i] = new Option(voice.name, i)))
 }
 
-window.speechSynthesis.onvoiceschanged = loadVoices;
+voiceSelect.addEventListener("change", () => {
+  speech.voice = voices[voiceSelect.value];
+})
 
-speakBtn.addEventListener("click", () => {
-  const utterance = new SpeechSynthesisUtterance(text.value);
-  const selectedVoice = voices.find(
-    (voice) => voice.name === voiceSelect.value
-  );
-  if (selectedVoice) utterance.voice = selectedVoice;
-  window.speechSynthesis.speak(utterance);
+document.querySelector("button").addEventListener("click" , () => {
+  speech.text = document.querySelector("textarea").value;
+  window.speechSynthesis.speak(speech);
 });
